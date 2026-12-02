@@ -1,4 +1,5 @@
 import Foundation
+import RingifyCore
 import SwiftUI
 
 struct RingtoneGuideView: View {
@@ -41,7 +42,13 @@ struct RingtoneGuideView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("guide.title")
         .navigationBarTitleDisplayMode(.inline)
-        .ringifyBottomBar { bottomActions }
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("common.done") { dismiss() }
+                    .accessibilityIdentifier("guide.done")
+            }
+        }
+        .modifier(GuideShareBar(exported: model.exportedRingtone))
     }
 
     @ViewBuilder private var methodRow: some View {
@@ -93,21 +100,26 @@ struct RingtoneGuideView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private var bottomActions: some View {
-        if let exported = model.exportedRingtone {
-            ShareLink(item: exported.url) {
-                Label("export.share", systemImage: "square.and.arrow.up")
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+}
+
+/// Done lives in the navigation bar, so the bottom bar only appears when there
+/// is a file to share. Without one the list runs to the bottom edge.
+private struct GuideShareBar: ViewModifier {
+    let exported: ExportedRingtone?
+
+    func body(content: Content) -> some View {
+        if let exported {
+            content.ringifyBottomBar {
+                ShareLink(item: exported.url) {
+                    Label("export.share", systemImage: "square.and.arrow.up")
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+                .ringifyPrimaryAction()
+                .accessibilityIdentifier("guide.share")
             }
-            .ringifyPrimaryAction()
-            .accessibilityIdentifier("guide.share")
-            Button { dismiss() } label: {
-                Text("common.done").frame(maxWidth: .infinity)
-            }
-            .ringifySecondaryAction()
         } else {
-            RingifyPrimaryButton(title: "common.done", systemImage: "checkmark") { dismiss() }
+            content
         }
     }
 }
