@@ -34,13 +34,14 @@ struct SettingsView: View {
                 RingifyRow(Text("Ringify Pro").font(.headline), subtitle: Text(proStatus), systemImage: "crown.fill")
             }
             NavigationLink { AccountDetailView() } label: {
-                SettingsNavigationRow(title: model.uiText("Hesap ve lisans", "Account and license"), icon: "checkmark.shield")
+                SettingsNavigationRow(title: model.uiText("Lisans durumu", "License status"), icon: "checkmark.shield")
             }
             NavigationLink { PurchaseSupportView() } label: {
                 SettingsNavigationRow(title: model.uiText("Satın alımlar ve geri yükleme", "Purchases and restore"), icon: "arrow.clockwise")
             }
         } header: {
-            Text(model.uiText("Hesap", "Account")).textCase(nil)
+            // Ringify has no accounts; this section is about Pro and purchases.
+            Text(model.uiText("Abonelik", "Subscription")).textCase(nil)
         }
     }
 
@@ -132,7 +133,7 @@ private struct AccountDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle(model.uiText("Hesap ve Lisans", "Account and License"))
+        .navigationTitle(model.uiText("Lisans Durumu", "License Status"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
