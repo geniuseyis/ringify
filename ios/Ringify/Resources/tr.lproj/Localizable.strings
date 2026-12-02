@@ -86,6 +86,7 @@
 "editor.redo" = "Yinele";
 "editor.reset" = "Sıfırla";
 "editor.continue" = "Efektlere Devam Et";
+"editor.effects" = "Efektler";
 "editor.durationRule" = "Zil sesi bölümü 1 ile 29 saniye arasında olmalıdır.";
 "editor.waveform" = "Ses dalgası seçim alanı";
 "editor.empty.title" = "Düzenlenecek ses yok";

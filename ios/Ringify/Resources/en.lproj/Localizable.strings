@@ -86,6 +86,7 @@
 "editor.redo" = "Redo";
 "editor.reset" = "Reset";
 "editor.continue" = "Continue to Effects";
+"editor.effects" = "Effects";
 "editor.durationRule" = "The ringtone section must be between 1 and 29 seconds.";
 "editor.waveform" = "Waveform selection area";
 "editor.empty.title" = "No audio to edit";

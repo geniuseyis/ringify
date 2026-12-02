@@ -54,7 +54,7 @@ struct AudioEditorView: View {
         .navigationTitle(model.currentProject?.name ?? model.uiText("Ses Stüdyosu", "Audio Studio"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if model.currentProject != nil {
+            if let project = model.currentProject {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("editor.undo", systemImage: "arrow.uturn.backward", action: undo)
                         .labelStyle(.iconOnly)
@@ -66,6 +66,11 @@ struct AudioEditorView: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .disabled(!history.canRedo)
                         .accessibilityIdentifier("studio.redo")
+                }
+                // The next step sits where Apple puts forward progress, top trailing,
+                // so the bottom keeps a single control layer above the tab bar.
+                ToolbarItem(placement: .topBarTrailing) {
+                    continueButton(project)
                 }
             }
         }
@@ -91,7 +96,6 @@ struct AudioEditorView: View {
             }
             .ringifyBottomBar {
                 transportBar(project)
-                continueButton(project)
             }
         }
     }
@@ -106,24 +110,47 @@ struct AudioEditorView: View {
         }
     }
 
+    // The same trim scene as onboarding shows what the studio does before any
+    // audio exists, instead of a lone symbol on an empty page.
     private var emptyStudioContent: some View {
-        ContentUnavailableView {
-            Label(model.uiText("Stüdyon hazır", "Your studio is ready"), systemImage: "waveform")
-                .accessibilityAddTraits(.isHeader)
-        } description: {
-            Text(model.uiText("Düzenlemek için bir ses ekle veya kayıtlı projeni aç.", "Add audio to edit, or open one of your saved projects."))
-        } actions: {
-            Button { router.push(.importSource) } label: {
-                Label(model.uiText("Ses ekle", "Add audio"), systemImage: "plus")
+        VStack(spacing: 28) {
+            if typeSize.isAccessibilitySize {
+                Image(systemName: "waveform")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            } else {
+                OnboardingScene(page: 1)
             }
-            .ringifyPrimaryAction()
-            .accessibilityIdentifier("studio.import")
-            Button { router.selectedTab = .library } label: {
-                Label(model.uiText("Kütüphaneyi aç", "Open library"), systemImage: "folder")
+            VStack(spacing: 8) {
+                Text(model.uiText("Stüdyon hazır", "Your studio is ready"))
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Text(model.uiText("Düzenlemek için bir ses ekle veya kayıtlı projeni aç.", "Add audio to edit, or open one of your saved projects."))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
             }
-            .ringifySecondaryAction()
-            .accessibilityIdentifier("studio.library")
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 10) {
+                Button { router.push(.importSource) } label: {
+                    Label(model.uiText("Ses ekle", "Add audio"), systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                }
+                .ringifyPrimaryAction()
+                .accessibilityIdentifier("studio.import")
+                Button { router.selectedTab = .library } label: {
+                    Label(model.uiText("Kütüphaneyi aç", "Open library"), systemImage: "folder")
+                        .frame(maxWidth: .infinity)
+                }
+                .ringifySecondaryAction()
+                .accessibilityIdentifier("studio.library")
+            }
+            .frame(maxWidth: 320)
         }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: - Workspace
@@ -143,6 +170,8 @@ struct AudioEditorView: View {
     // start or end keeps its full 44 pt target. Everything else takes the margin.
     private func waveformCard(_ project: RingtoneProject) -> some View {
         VStack(spacing: 16) {
+            playbackHeader
+                .padding(.horizontal, RingifyTheme.horizontalPadding)
             waveformEditor(project)
             Divider()
                 .padding(.horizontal, RingifyTheme.horizontalPadding)
@@ -151,6 +180,37 @@ struct AudioEditorView: View {
         }
         .padding(.vertical, RingifyTheme.horizontalPadding)
         .ringifyCard(padding: 0)
+    }
+
+    /// Elapsed time inside the selection, large and on one line, like Voice Memos.
+    /// It used to share the transport row and wrapped there.
+    private var playbackHeader: some View {
+        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+            let elapsed = DurationText.formatted(max(0, playhead - selection.start))
+            let total = DurationText.formatted(selection.duration)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(elapsed)
+                    .font(.title2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.primary)
+                Text("/ " + total)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                if loopPlayback {
+                    Label("editor.loop", systemImage: "repeat")
+                        .labelStyle(.iconOnly)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(RingifyTheme.violet)
+                        .accessibilityHidden(true)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(model.uiText("Oynatma süresi", "Playback time"))
+            .accessibilityValue(elapsed + " / " + total)
+        }
     }
 
     private var durationRuleNotice: some View {
@@ -249,49 +309,62 @@ struct AudioEditorView: View {
 
     // MARK: - Reset, markers, suggestions
 
-    // ViewThatFits compares single-line widths, so the row only appears when all
-    // three titles fit whole. Otherwise they stack and may wrap.
-    private func supportActions(_ project: RingtoneProject) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                resetAction(project, fillsWidth: false).fixedSize()
-                Spacer(minLength: 8)
-                markersAction(project, fillsWidth: false).fixedSize()
-                Spacer(minLength: 8)
-                suggestionsAction(fillsWidth: false).fixedSize()
-            }
-            VStack(spacing: 8) {
-                resetAction(project, fillsWidth: true)
-                markersAction(project, fillsWidth: true)
-                suggestionsAction(fillsWidth: true)
-            }
+    // Three equal tool tiles, symbol over a short title, like the Photos editor.
+    // At accessibility sizes they become full-width rows so titles never clip.
+    @ViewBuilder private func supportActions(_ project: RingtoneProject) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            supportButton(Text("editor.reset"), systemImage: "arrow.counterclockwise") { resetSelection(project) }
+                .accessibilityIdentifier("studio.reset")
+            supportButton(Text(model.uiText("İşaretler", "Markers")), systemImage: "flag",
+                badge: project.markers.isEmpty ? nil : project.markers.count) { showMarkers = true }
+                .accessibilityIdentifier("studio.markers")
+            supportButton(Text(model.uiText("Öneriler", "Suggestions")), systemImage: "sparkles") { showSuggestions = true }
+                .accessibilityIdentifier("studio.suggestions")
         }
     }
 
-    private func resetAction(_ project: RingtoneProject, fillsWidth: Bool) -> some View {
-        supportButton(Text("editor.reset"), fillsWidth: fillsWidth) { resetSelection(project) }
-            .accessibilityIdentifier("studio.reset")
-    }
-
-    private func markersAction(_ project: RingtoneProject, fillsWidth: Bool) -> some View {
-        supportButton(Text(model.uiText("İşaretler · \(project.markers.count)", "Markers · \(project.markers.count)")),
-            fillsWidth: fillsWidth) { showMarkers = true }
-            .accessibilityIdentifier("studio.markers")
-    }
-
-    private func suggestionsAction(fillsWidth: Bool) -> some View {
-        supportButton(Text(model.uiText("Öneriler", "Suggestions")), fillsWidth: fillsWidth) { showSuggestions = true }
-            .accessibilityIdentifier("studio.suggestions")
-    }
-
-    private func supportButton(_ title: Text, fillsWidth: Bool, action: @escaping () -> Void) -> some View {
+    private func supportButton(_ title: Text, systemImage: String, badge: Int? = nil,
+                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            title
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: fillsWidth ? .infinity : nil)
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(HStackLayout(spacing: 12))
+                : AnyLayout(VStackLayout(spacing: 6))
+            layout {
+                Image(systemName: systemImage)
+                    .font(.body.weight(.semibold))
+                    .overlay(alignment: .topTrailing) {
+                        if let badge {
+                            Text(badge, format: .number)
+                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .foregroundStyle(RingifyTheme.onAction)
+                                .padding(.horizontal, 4)
+                                .frame(minWidth: 16, minHeight: 16)
+                                .background(RingifyTheme.action, in: Capsule())
+                                .offset(x: 12, y: -8)
+                        }
+                    }
+                title
+                    .font(.footnote.weight(.medium))
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.85)
+            }
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, minHeight: 60,
+                   alignment: typeSize.isAccessibilitySize ? .leading : .center)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? 16 : 4)
+            .background(RingifyTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(RingifyTheme.hairline.opacity(0.6), lineWidth: 0.5)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .ringifySecondaryAction()
+        .buttonStyle(RingifyPressStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(badge.map { model.uiText("\($0) işaret", "\($0) markers") } ?? "")
     }
 
     private var markersSheet: some View {
@@ -342,50 +415,32 @@ struct AudioEditorView: View {
 
     // MARK: - Transport
 
-    // Three equal zones keep play on the screen's center line whatever the time
-    // text needs. The periods above and here poll because playback is not observable.
+    // One symmetric group centered above the tab bar: loop, play, stop. On iOS 26
+    // the three glass circles share a container, so they blend as one control.
+    // The period polls because playback is not observable.
     private func transportBar(_ project: RingtoneProject) -> some View {
         TimelineView(.periodic(from: .now, by: 0.1)) { _ in
-            HStack(spacing: 0) {
-                playbackTime
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                playButton(project, diameter: 56)
-                    .frame(maxWidth: .infinity)
-                HStack(spacing: 8) {
-                    loopButton(diameter: 44)
-                    stopButton(diameter: 44)
+            RingifyGlassGroup(spacing: 24) {
+                HStack(spacing: 24) {
+                    loopButton(diameter: 48)
+                    playButton(project, diameter: 64)
+                    stopButton(diameter: 48)
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 
     private func inlinePlaybackControls(_ project: RingtoneProject) -> some View {
-        VStack(spacing: 12) {
-            TimelineView(.periodic(from: .now, by: 0.1)) { _ in
-                VStack(spacing: 12) {
-                    playbackTime
-                        .font(.headline.monospacedDigit())
-                        .multilineTextAlignment(.center)
-                    HStack(spacing: 24) {
-                        loopButton(diameter: min(80, inlineControlDiameter))
-                        playButton(project, diameter: min(96, inlinePlayDiameter))
-                        stopButton(diameter: min(80, inlineControlDiameter))
-                    }
+        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+            RingifyGlassGroup(spacing: 24) {
+                HStack(spacing: 24) {
+                    loopButton(diameter: min(80, inlineControlDiameter))
+                    playButton(project, diameter: min(96, inlinePlayDiameter))
+                    stopButton(diameter: min(80, inlineControlDiameter))
                 }
             }
-            continueButton(project)
         }
-    }
-
-    private var playbackTime: some View {
-        Text(DurationText.formatted(max(0, playhead - selection.start)) + " / " + DurationText.formatted(selection.duration))
-            .accessibilityLabel(model.uiText("Oynatma süresi", "Playback time"))
-            .accessibilityValue(DurationText.formatted(max(0, playhead - selection.start)) + " / " + DurationText.formatted(selection.duration))
     }
 
     private func playButton(_ project: RingtoneProject, diameter: CGFloat) -> some View {
@@ -415,11 +470,16 @@ struct AudioEditorView: View {
     }
 
     private func continueButton(_ project: RingtoneProject) -> some View {
-        RingifyPrimaryButton(title: "editor.continue", systemImage: "slider.horizontal.3", isDisabled: !isSelectionValid(project)) {
+        Button {
             if persistSelection() {
                 router.push(.effects)
             }
+        } label: {
+            Text("editor.effects")
         }
+        .ringifyToolbarProminent()
+        .disabled(!isSelectionValid(project))
+        .accessibilityLabel("editor.continue")
         .accessibilityIdentifier("studio.continue")
     }
 
