@@ -173,12 +173,20 @@ struct LibraryView: View {
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
             .controlSize(.small)
+            .font(.subheadline)
+            .labelStyle(LibraryChipLabelStyle())
             .padding(.vertical, 8)
         }
         .contentMargins(.horizontal, RingifyTheme.horizontalPadding, for: .scrollContent)
-        // The inset-grouped row is narrower than the screen. Without this the
-        // last chip is cut at the row edge instead of scrolling under the margin.
-        .scrollClipDisabled()
+        // The inset-grouped cell clips its content, so a chip that does not fit
+        // fades out at the edge instead of being cut, which reads as "scroll for more".
+        .mask {
+            HStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 28)
+            }
+        }
     }
 
     private var favoritesChip: some View {
@@ -478,6 +486,17 @@ struct LibraryView: View {
     private func endSelection() {
         isSelecting = false
         selectedIDs = []
+    }
+}
+
+/// Tighter than the default label: a small symbol close to its title, so all
+/// four chips need less width.
+private struct LibraryChipLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.icon.imageScale(.small)
+            configuration.title
+        }
     }
 }
 
