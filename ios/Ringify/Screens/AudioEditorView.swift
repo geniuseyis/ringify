@@ -51,8 +51,9 @@ struct AudioEditorView: View {
             }
         }
         .background(RingifyTheme.background)
-        .navigationTitle(model.currentProject?.name ?? model.uiText("Ses Stüdyosu", "Audio Studio"))
+        .navigationTitle(studioTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .ringifyNavigationSubtitle(model.currentProject?.name ?? "")
         .toolbar {
             if let project = model.currentProject {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -76,6 +77,14 @@ struct AudioEditorView: View {
         }
         .sheet(isPresented: $showMarkers) { markersSheet }
         .sheet(isPresented: $showSuggestions) { suggestionsSheet }
+    }
+
+    /// With undo, redo and Effects in the bar, a long project name was cut to a
+    /// few letters. On iOS 26 the title is short and the name moves to the subtitle.
+    private var studioTitle: String {
+        guard let project = model.currentProject else { return model.uiText("Ses Stüdyosu", "Audio Studio") }
+        // Before iOS 26 there is no subtitle, so the name stays the title.
+        return RingifyNavigation.supportsSubtitle ? model.uiText("Stüdyo", "Studio") : project.name
     }
 
     @ViewBuilder private func studio(_ project: RingtoneProject) -> some View {

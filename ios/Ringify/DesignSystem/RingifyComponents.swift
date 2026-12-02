@@ -60,7 +60,27 @@ private struct RingifyDisabledPrimaryStyle: ButtonStyle {
     }
 }
 
+enum RingifyNavigation {
+    /// iOS 26 navigation bars show a subtitle under the title.
+    static var supportsSubtitle: Bool {
+        if #available(iOS 26, *) { return true }
+        return false
+    }
+}
+
 extension View {
+    /// Second line under the navigation title on iOS 26; no effect before it
+    /// or when the text is empty.
+    @ViewBuilder func ringifyNavigationSubtitle(_ subtitle: String) -> some View {
+        if subtitle.isEmpty {
+            self
+        } else if #available(iOS 26, *) {
+            self.navigationSubtitle(subtitle)
+        } else {
+            self
+        }
+    }
+
     /// Compact prominent action for a navigation bar, such as moving on to the
     /// next step. Liquid Glass on iOS 26, a bold plain title before it.
     @ViewBuilder func ringifyToolbarProminent() -> some View {

@@ -13,7 +13,8 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                header
+                // iOS 26 shows this line as the navigation subtitle instead.
+                if !RingifyNavigation.supportsSubtitle { header }
                 signatureCard
                 if !model.projects.isEmpty {
                     summary
@@ -27,7 +28,10 @@ struct HomeView: View {
         }
         .background(RingifyTheme.background)
         .navigationTitle("Ringify")
-        .navigationBarTitleDisplayMode(.inline)
+        // Large like the other tab roots (Library, Settings); it collapses into
+        // the glass bar on scroll.
+        .navigationBarTitleDisplayMode(.large)
+        .ringifyNavigationSubtitle(model.uiText("Kişisel ses stüdyon", "Your personal audio studio"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { router.push(.premium) } label: {
