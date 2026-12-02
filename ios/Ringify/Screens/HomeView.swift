@@ -194,7 +194,7 @@ struct HomeView: View {
                      detail: model.uiText("Mikrofonla yeni ses", "A new take"),
                      icon: "mic", identifier: "home.quick.record") { router.push(.recorder) }
                 tool(title: model.localized("conversion.title"),
-                     detail: model.uiText("MP4 / MP3 → WAV, M4A", "MP4 / MP3 → WAV, M4A"),
+                     detail: model.uiText("MP4/MP3 → WAV", "MP4/MP3 → WAV"),
                      icon: "arrow.triangle.2.circlepath", identifier: "home.quick.conversion") { router.push(.conversion) }
                 tool(title: model.uiText("Kütüphane", "Library"),
                      detail: model.uiText("Tüm projelerin", "All your projects"),
