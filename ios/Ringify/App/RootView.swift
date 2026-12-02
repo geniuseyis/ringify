@@ -68,6 +68,7 @@ struct MainTabView: View {
                 .tabItem { Label("tab.settings", systemImage: "gearshape") }
                 .tag(AppTab.settings)
         }
+        .modifier(TabBarMinimizesOnScroll())
     }
 
     private func navigationRoot<Content: View>(for tab: AppTab, @ViewBuilder content: () -> Content) -> some View {
@@ -77,5 +78,17 @@ struct MainTabView: View {
             root.modifier(AppNavigationDestination())
         }
         .toolbar(router.path.isEmpty ? .visible : .hidden, for: .tabBar)
+    }
+}
+
+/// iOS 26: the Liquid Glass tab bar shrinks while content scrolls down and comes
+/// back on scroll up, giving long pages like Home and Library more room.
+private struct TabBarMinimizesOnScroll: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            content
+        }
     }
 }
