@@ -102,7 +102,7 @@
 "effects.rendering" = "Rendering preview…";
 
 "preview.title" = "Ringtone Preview";
-"preview.reedit" = "Edit Again";
+"preview.reedit" = "Edit";
 "preview.export" = "Export";
 "preview.empty.title" = "Preview is not ready";
 "preview.empty.message" = "Choose the audio you want to edit first.";

@@ -42,9 +42,8 @@ struct RingtonePreviewView: View {
         .listStyle(.insetGrouped)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { router.push(.editor) } label: {
-                    Label("preview.reedit", systemImage: "scissors")
-                }
+                // A word, not scissors: the symbol alone read as "cut", not "go back and edit".
+                Button("preview.reedit") { router.push(.editor) }
                 .accessibilityIdentifier("preview.reedit")
             }
         }

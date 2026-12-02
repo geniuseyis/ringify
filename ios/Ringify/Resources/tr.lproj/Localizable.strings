@@ -102,7 +102,7 @@
 "effects.rendering" = "Ön dinleme hazırlanıyor…";
 
 "preview.title" = "Zil Sesi Önizleme";
-"preview.reedit" = "Yeniden Düzenle";
+"preview.reedit" = "Düzenle";
 "preview.export" = "Dışa Aktar";
 "preview.empty.title" = "Önizleme hazır değil";
 "preview.empty.message" = "Önce düzenlemek istediğin sesi seç.";
