@@ -170,6 +170,7 @@
 "premium.unavailable" = "Gerçek fiyat App Store'dan alınamadı. Satın alma şu anda kullanılamıyor.";
 "premium.limit.title" = "Proje sınırına ulaştın";
 "premium.restore" = "Satın Alımları Geri Yükle";
+"premium.restore.short" = "Geri Yükle";
 "premium.active" = "Ringify Pro Etkin";
 "premium.terms" = "Abonelikler iptal edilene kadar yenilenir. Ömür boyu tek ödemedir. Geçerli tutarı Apple ödeme ekranında doğrula.";
 

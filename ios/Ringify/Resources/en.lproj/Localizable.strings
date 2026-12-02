@@ -170,6 +170,7 @@
 "premium.unavailable" = "The real price could not be loaded from the App Store. Purchasing is currently unavailable.";
 "premium.limit.title" = "You reached the project limit";
 "premium.restore" = "Restore Purchases";
+"premium.restore.short" = "Restore";
 "premium.active" = "Ringify Pro Active";
 "premium.terms" = "Subscriptions renew until cancelled. Lifetime is one payment. Confirm the current amount in Apple’s purchase sheet.";
 

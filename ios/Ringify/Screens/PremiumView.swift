@@ -199,6 +199,7 @@ struct PremiumView: View {
             else { Task { await purchases.purchase(selected) } }
         }
         PurchaseFeedbackView()
+        legalLinks
         if selectedProduct == nil && !purchases.isBusy {
             Button { Task { await purchases.loadProducts() } } label: {
                 Text("premium.reload")
@@ -207,6 +208,35 @@ struct PremiumView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
+        }
+    }
+
+    /// Restore, terms and privacy right under the purchase button, where App Review
+    /// and people expect them, instead of only at the end of the page.
+    private var legalLinks: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) { legalLinkItems(separated: true) }
+            VStack(spacing: 0) { legalLinkItems(separated: false) }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .buttonStyle(.borderless)
+        .tint(Color.secondary)
+    }
+
+    @ViewBuilder private func legalLinkItems(separated: Bool) -> some View {
+        Button { Task { await purchases.restorePurchases() } } label: {
+            Text("premium.restore.short").fixedSize().frame(minHeight: 44)
+        }
+        .disabled(purchases.isBusy)
+        .accessibilityIdentifier("premium.restore")
+        if separated { Text(verbatim: "·").accessibilityHidden(true) }
+        NavigationLink { RingifyTermsView() } label: {
+            Text(model.uiText("Koşullar", "Terms")).fixedSize().frame(minHeight: 44)
+        }
+        if separated { Text(verbatim: "·").accessibilityHidden(true) }
+        NavigationLink { RingifyPrivacyView() } label: {
+            Text("premium.privacy").fixedSize().frame(minHeight: 44)
         }
     }
 
