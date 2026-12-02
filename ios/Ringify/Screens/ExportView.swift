@@ -58,6 +58,7 @@ struct ExportView: View {
     }
 
     @ViewBuilder private func formSections(_ project: RingtoneProject) -> some View {
+        Section { summaryCard(project) }
         Section {
             TextField("export.filename.placeholder", text: $filename)
                 .textInputAutocapitalization(.words)
@@ -77,7 +78,53 @@ struct ExportView: View {
         }
         Section {
             profilePicker
-            NativeMetadataRow(title: model.uiText("Seçili süre", "Selection duration"), value: DurationText.formatted(project.selection.duration))
+        } footer: {
+            Text("export.localOnly")
+        }
+    }
+
+    /// What is about to be exported: the real waveform with the chosen part lit,
+    /// the name and the length, so the form is not just two fields.
+    private func summaryCard(_ project: RingtoneProject) -> some View {
+        let total = project.sourceDuration.isFinite && project.sourceDuration > 0 ? project.sourceDuration : 1
+        let lower = min(1, max(0, project.selection.start / total))
+        let upper = min(1, max(lower, project.selection.end / total))
+        return VStack(alignment: .leading, spacing: 14) {
+            WaveformView(samples: project.waveformSamples, selection: lower...upper)
+                .frame(height: 56)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(RingifyTheme.subtleFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: project.name)
+                        .font(.headline)
+                        .lineLimit(2)
+                    Text(DurationText.formatted(project.selection.duration) + " · " + profileTitle(profile))
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "bell.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(RingifyTheme.onAction)
+                    .frame(width: 40, height: 40)
+                    .background(RingifyTheme.action, in: Circle())
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(model.uiText("Dışa aktarılacak bölüm", "Section to export"))
+        .accessibilityValue(project.name + ", " + DurationText.formatted(project.selection.duration))
+    }
+
+    private func profileTitle(_ profile: AudioOutputProfile) -> String {
+        switch profile {
+        case .aacStandard: "M4A · 192 kbps"
+        case .aacHigh: "M4A · 256 kbps"
+        case .wav16: "WAV · 16-bit"
+        case .wav24: "WAV · 24-bit"
         }
     }
 
