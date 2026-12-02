@@ -294,6 +294,9 @@
 "conversion.title" = "Ses Dönüştür";
 "conversion.detail" = "MP4 / MP3 → WAV veya M4A";
 "conversion.choose" = "MP4 veya MP3 seç";
+"conversion.choose.detail" = "Dosyalar'dan bir video veya ses dosyası seç";
+"conversion.choose.change" = "Başka bir dosya seçmek için dokun";
+"conversion.source" = "Kaynak";
 "conversion.limits" = "En fazla 512 MB ve 30 dakika, mono/stereo. Kaynak dosyan değişmez. WAV kayıplı sesin kalitesini artırmaz.";
 "conversion.output" = "Çıktı";
 "conversion.filename" = "Dosya adı";

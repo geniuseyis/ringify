@@ -294,6 +294,9 @@
 "conversion.title" = "Convert Audio";
 "conversion.detail" = "MP4 / MP3 → WAV or M4A";
 "conversion.choose" = "Choose MP4 or MP3";
+"conversion.choose.detail" = "Pick a video or audio file from Files";
+"conversion.choose.change" = "Tap to choose another file";
+"conversion.source" = "Source";
 "conversion.limits" = "Up to 512 MB and 30 minutes, mono/stereo. Your source is unchanged. WAV does not restore lost audio quality.";
 "conversion.output" = "Output";
 "conversion.filename" = "File name";
