@@ -27,9 +27,15 @@ extension View {
 }
 
 private struct RingifyPrimaryActionStyle: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
     func body(content: Content) -> some View {
         Group {
-            if #available(iOS 26, *) {
+            if !isEnabled {
+                // The system disabled look is light gray on light gray. Keep the
+                // capsule visible and the title readable while it waits for input.
+                content.buttonStyle(RingifyDisabledPrimaryStyle())
+            } else if #available(iOS 26, *) {
                 content.buttonStyle(.glassProminent)
             } else {
                 content.buttonStyle(.borderedProminent)
@@ -39,7 +45,32 @@ private struct RingifyPrimaryActionStyle: ViewModifier {
         .controlSize(.large)
         .font(.headline)
         .tint(RingifyTheme.action)
-        .foregroundStyle(RingifyTheme.onAction)
+        .foregroundStyle(isEnabled ? RingifyTheme.onAction : RingifyTheme.action.opacity(0.55))
+    }
+}
+
+private struct RingifyDisabledPrimaryStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 20)
+            .frame(minHeight: 50)
+            .background(RingifyTheme.action.opacity(0.12), in: Capsule())
+            .overlay { Capsule().strokeBorder(RingifyTheme.action.opacity(0.10), lineWidth: 0.5) }
+            .contentShape(Capsule())
+    }
+}
+
+extension View {
+    /// Compact prominent action for a navigation bar, such as moving on to the
+    /// next step. Liquid Glass on iOS 26, a bold plain title before it.
+    @ViewBuilder func ringifyToolbarProminent() -> some View {
+        if #available(iOS 26, *) {
+            self.buttonStyle(.glassProminent)
+                .tint(RingifyTheme.action)
+                .foregroundStyle(RingifyTheme.onAction)
+        } else {
+            self.fontWeight(.semibold)
+        }
     }
 }
 
@@ -134,7 +165,7 @@ struct RingifyPrimaryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button { if !isLoading { action() } } label: {
             HStack(spacing: 8) {
                 if isLoading {
                     ProgressView().tint(RingifyTheme.onAction)
@@ -143,12 +174,15 @@ struct RingifyPrimaryButton: View {
                 }
                 Text(title)
             }
-            .foregroundStyle(RingifyTheme.onAction)
+            .foregroundStyle(isDisabled ? RingifyTheme.action.opacity(0.55) : RingifyTheme.onAction)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
         }
         .ringifyPrimaryAction()
-        .disabled(isDisabled || isLoading)
+        // Loading keeps the filled look; it only ignores further taps.
+        .disabled(isDisabled)
+        .allowsHitTesting(!isLoading)
+        .accessibilityAddTraits(isLoading ? [.updatesFrequently] : [])
     }
 }
 
@@ -204,6 +238,21 @@ private struct RingifyCircleFill: ViewModifier {
             case .standard:
                 content.background(.regularMaterial, in: Circle())
             }
+        }
+    }
+}
+
+/// Groups glass controls so iOS 26 renders them as one Liquid Glass surface that
+/// blends between neighbours. Before iOS 26 it is a plain pass-through.
+struct RingifyGlassGroup<Content: View>: View {
+    var spacing: CGFloat = 16
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: spacing) { content }
+        } else {
+            content
         }
     }
 }
