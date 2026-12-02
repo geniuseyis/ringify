@@ -63,7 +63,11 @@ struct AudioConversionView: View {
     }
 
     private func formatBadge(_ title: String, systemImage: String, isOutput: Bool) -> some View {
-        Label(title, systemImage: systemImage)
+        // An explicit HStack: inside a Form row a Label dropped its title.
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+            Text(verbatim: title)
+        }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(isOutput ? RingifyTheme.onAction : Color.primary)
             .lineLimit(1)
