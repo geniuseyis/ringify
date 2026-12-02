@@ -331,7 +331,7 @@ struct HomeView: View {
 
 
 /// Fine grid behind the signature card, drawn once; decoration only.
-private struct HomeGridPattern: View {
+struct HomeGridPattern: View {
     var spacing: CGFloat = 22
 
     var body: some View {

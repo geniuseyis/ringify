@@ -3,6 +3,7 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 76
     @AccessibilityFocusState private var focusedPage: Int?
 
@@ -16,7 +17,7 @@ struct OnboardingView: View {
     private let pages = [
         Page(id: 0, icon: "waveform", title: "onboarding.import.title", message: "onboarding.import.message"),
         Page(id: 1, icon: "scissors", title: "onboarding.edit.title", message: "onboarding.edit.message"),
-        Page(id: 2, icon: "bell.badge", title: "onboarding.use.title", message: "onboarding.use.message")
+        Page(id: 2, icon: "bell", title: "onboarding.use.title", message: "onboarding.use.message")
     ]
 
     @State private var page = 0
@@ -56,12 +57,17 @@ struct OnboardingView: View {
     private func pageContent(_ item: Page) -> some View {
         GeometryReader { proxy in
             ScrollView {
-                VStack(spacing: 28) {
-                    Image(systemName: item.icon)
-                        .font(.system(size: symbolSize))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
+                VStack(spacing: 32) {
+                    if typeSize.isAccessibilitySize {
+                        // Large text needs the room; the symbol alone keeps the page's identity.
+                        Image(systemName: item.icon)
+                            .font(.system(size: symbolSize))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
+                    } else {
+                        OnboardingScene(page: item.id)
+                    }
                     VStack(spacing: 12) {
                         Text(item.title)
                             .font(.largeTitle.bold())
