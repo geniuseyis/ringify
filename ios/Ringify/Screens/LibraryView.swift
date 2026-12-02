@@ -176,6 +176,9 @@ struct LibraryView: View {
             .padding(.vertical, 8)
         }
         .contentMargins(.horizontal, RingifyTheme.horizontalPadding, for: .scrollContent)
+        // The inset-grouped row is narrower than the screen. Without this the
+        // last chip is cut at the row edge instead of scrolling under the margin.
+        .scrollClipDisabled()
     }
 
     private var favoritesChip: some View {
